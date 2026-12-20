@@ -1,0 +1,64 @@
+name: Deploy Leaper Lab
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate Leaper Lab website
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from runpy import run_path
+
+          program = run_path("Leaper_Web_Main.py")
+
+          html = program["build_page"]()
+
+          assert "Simulation area" not in html
+          assert "YOUR TEXT HERE" not in html
+
+          Path("_site").mkdir(exist_ok=True)
+
+          Path("_site/index.html").write_text(
+              html,
+              encoding="utf-8"
+          )
+
+          print("Leaper Lab generated successfully!")
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
