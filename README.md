@@ -530,6 +530,10 @@ For anyone interested in exploring the mathematics behind generalized knights an
 
 [Explore the Simulator](https://celinayu2027.github.io/Leaper_Lab/) · [Report an Issue](https://github.com/celinayu2027/Leaper_Lab/issues)
 
+## Copyright
+
+Copyright © 2026 Celina Yu. All rights reserved.
+
 Created by Celina Yu
 
 </div>
