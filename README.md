@@ -523,16 +523,18 @@ For anyone interested in exploring the mathematics behind generalized knights an
 - [Voronoi Diagrams in the Knight Metric](https://beanway.me/posts/knights/voronoi).
 
 ---
+  
+## Copyright
 
+Copyright © 2026 Celina Yu. All rights reserved.
+---
 <div align="center">
+
+
 
 **Leaper Lab**
 
 [Explore the Simulator](https://celinayu2027.github.io/Leaper_Lab/) · [Report an Issue](https://github.com/celinayu2027/Leaper_Lab/issues)
-
-## Copyright
-
-Copyright © 2026 Celina Yu. All rights reserved.
 
 Created by Celina Yu
 
