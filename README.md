@@ -512,6 +512,16 @@ Feel free to [open an issue](https://github.com/celinayu2027/Leaper_Lab/issues) 
 
 ---
 
+## AI Usage
+
+I collaborated with ChatGPT on this project, including writing and debugging the code.
+
+I provided the overall project outline, developed the mathematical ideas, and decided which features and experiments to include. ChatGPT helped me with implementation, visualization, and documentation.
+
+A lot of our collaboration involved going back and forth. I would suggest an idea, try it out, check the results, and make changes whenever something didn't work the way I expected.
+
+---
+
 ## Further Reading
 
 For anyone interested in exploring the mathematics behind generalized knights and Voronoi diagrams, here are a few interesting places to start.
@@ -524,7 +534,7 @@ For anyone interested in exploring the mathematics behind generalized knights an
 
 ---
   
----
+
 
 ## Copyright & Usage
 
