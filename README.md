@@ -1,258 +1,535 @@
+<div align="center">
+
 # Leaper Lab
 
-Which piece can get to each square first?
+An interactive mathematical simulator for exploring generalized Voronoi diagrams on a chessboard.
 
-Leaper Lab draws **generalized Voronoi diagrams** on a chessboard. Distance is measured in jumps, and you can give each piece its own way of jumping.
+**What does distance look like to a knight?**
 
 https://celinayu2027.github.io/Leaper_Lab/
 
-[**Try Leaper Lab →**](https://celinayu2027.github.io/Leaper_Lab/)
+[**Launch Leaper Lab →**](https://celinayu2027.github.io/Leaper_Lab/)
+
+</div>
+
+---
 
 ## Simulation Preview
 
-Here’s a race between two pieces on an 8 × 8 board. I’ll call their starting points **seeds**. Count from (0, 0) in the bottom-left corner, going right for x and up for y.
+Let's start with two pieces on an 8 × 8 chessboard.
 
-| Seed | Starting position | Jump |
-| --- | --- | --- |
+Each piece has a starting position, called a seed, and its own movement rule. Coordinates begin at (0, 0) in the bottom-left corner.
+
+| Seed | Starting Position | Movement Rule |
+|:----:|:-----------------:|:-------------:|
 | A | (0, 0) | (1, 2) |
 | B | (7, 5) | (2, 3) |
 
-Each square takes the color of the seed that can reach it in fewer jumps. Mint means A wins, purple means B wins, and gold marks a tie. Watch for the dots on the squares that change color at each step.
+Each square takes the color of the seed that can reach it in the fewest jumps.
 
-![Simulation Preview](assets/demo.gif)
+Watch how the board changes with each step.
 
-[Preview setup (JSON)](examples/preview.json)
+<div align="center">
+  <img src="./assets/demo.gif" alt="Leaper Lab Simulation Preview" width="850">
+</div>
 
-The preview uses gold for ties. In the [live simulator](https://celinayu2027.github.io/Leaper_Lab/), look for white.
+<br>
+
+🟢 **Mint** — Seed A arrives first.
+
+🟣 **Purple** — Seed B arrives first.
+
+🟡 **Gold** — Both seeds arrive in the same number of jumps.
+
+The live simulator displays ties in white by default.
+
+[Download this configuration](./examples/preview.json)
+
+---
 
 ## The Inspiration
 
-I’ve played chess for years, and I still love it. I’m used to looking at a knight and seeing the squares it can attack. It took me a little longer to appreciate how awkward it is for a knight to get to the square right next door.
+I've been playing chess for years, and I still love it.
 
-When I learned about Voronoi diagrams, I started picturing one on a chessboard. In an ordinary Voronoi diagram, you give each point to the nearest seed.
+When I look at a knight, I can usually tell right away which squares it can attack. What I rarely think about during a game is how many moves it would take to reach all the other squares.
 
-I wanted to see what “nearest” would look like to a knight. Then I wondered what would happen if the other piece had a completely different jump.
+Even the square right next to it can be surprisingly difficult to reach.
 
-I built Leaper Lab so I could change one rule at a time and watch what happened to the colors.
+When I first came across Voronoi diagrams, I started wondering what they would look like on a chessboard.
+
+In an ordinary Voronoi diagram, each region belongs to the closest seed. But what if we measured distance by the minimum number of knight moves instead?
+
+And what if each piece had its own way of moving?
+
+I wanted to see what would happen, so I built Leaper Lab.
+
+---
 
 ## Chessboard Curiosities
 
-Here are three things you can try with the same piece. It's called a **(3, 4)-leaper**. Think of a knight, but swap its usual 1 and 2 for 3 and 4.
+Before getting into the simulator itself, here are a few things I find fascinating about generalized knights.
 
-### Seventeen moves to the next square
+For all three examples, we'll use a **(3, 4)-leaper**.
 
-Put the leaper in the bottom-left corner of a board with seven rows and eight columns. Try to get it to the square immediately to its right.
+Imagine an ordinary chess knight, but replace its usual movement of one square and two squares with three squares and four squares.
 
-The shortest route takes **17 moves**.
+### Seventeen Moves to the Next Square
 
-See if you can tell where the leaper is headed just before the last jump.
+Place a (3, 4)-leaper in the bottom-left corner of a 7 × 8 chessboard.
 
-![Seventeen Moves](assets/seventeen.gif)
+Its destination is the square immediately to its right.
 
-### One extra column changes everything
+How many moves do you think it needs?
 
-Now take away the rightmost column. The start and finish are still there, right next to each other. But you can’t get from one to the other anymore.
+<div align="center">
+  <img src="./assets/seventeen.gif" alt="Seventeen Moves to the Next Square" width="850">
+</div>
 
-On the left, each color marks a separate group of squares. Start on light blue and you’re stuck on light blue.
+<br>
 
-On the right, watch how far you can get from that same corner once the extra column is back.
+**Seventeen.**
 
-![One Extra Column](assets/one-column.gif)
+And that's the shortest possible route.
 
-### The forbidden square
+The two squares are sitting right next to each other.
 
-Did you notice the one gold square in the middle of the smaller board?
+### One Extra Column Changes Everything
 
-Try starting there. You have three squares of room on either side, and every jump needs four in at least one direction. All eight jumps miss the board by exactly one square.
+Now remove the rightmost column.
 
-![The Forbidden Square](assets/forbidden.gif)
+The starting square is still there. So is the destination.
 
-Here’s the part I like best. Every jump works in reverse. So if you can’t jump out of that square, you can’t jump into it either.
+But suddenly, there is no way to get from one to the other.
+
+<div align="center">
+  <img src="./assets/one-column.gif" alt="One Extra Column Changes Everything" width="850">
+</div>
+
+<br>
+
+On the 7 × 7 board, the squares fall into four separate groups.
+
+A leaper starting in one group can never reach a square in another.
+
+Add just one column, and all 56 squares become connected.
+
+Same piece. Same movement rule. One extra column.
+
+### The Forbidden Square
+
+Did you notice the little gold square in the middle of the previous board?
+
+Let's put the leaper there.
+
+<div align="center">
+  <img src="./assets/forbidden.gif" alt="The Forbidden Square" width="850">
+</div>
+
+<br>
+
+Every possible jump lands outside the board.
+
+The leaper is trapped.
+
+And since every legal jump can be reversed, no leaper starting anywhere else on the board can ever reach that square either.
+
+---
 
 ## How It Works
 
-### What counts as one jump?
+### Meet the Leaper
 
-Pick two whole numbers `a` and `b` with `1 ≤ a < b`.
+An ordinary chess knight is a (1, 2)-leaper.
 
-Move `a` squares horizontally and `b` vertically, or swap them. You can go in either direction along each axis. Only the landing square has to be on the board.
+A generalized leaper follows the same idea, except that we get to choose the two numbers.
 
-An ordinary knight is a `(1, 2)`-leaper. Here are its eight choices from (3, 3). Each jump starts back at A.
+Given two positive integers $a$ and $b$, where $a < b$, a leaper can move by
 
-![Eight Possible Jumps](assets/eight-jumps.gif)
+$$
+(\pm a,\pm b), \quad (\pm b,\pm a)
+$$
 
-### Who gets the square?
+The signs can be chosen independently.
 
-Look at the circled square at (2, 3). A is much closer on the board. Would you give it to A?
+This gives up to eight possible moves, depending on the position of the piece and the size of the board.
 
-![Two Seeds](assets/two-seeds.gif)
+<div align="center">
+  <img src="./assets/eight-jumps.gif" alt="Eight Possible Leaper Moves" width="850">
+</div>
 
-A goes one square right and two up. B goes three left and two down.
+### Who Gets the Square?
 
-**One jump each.**
+Imagine two seeds with different movement rules.
 
-That’s why the square turns white.
+One is an ordinary chess knight. The other is a (2, 3)-leaper.
 
-The same comparison happens on every square.
+Which one will reach the circled square first?
 
-- Whoever gets there in the fewest jumps wins.
-- If several seeds share the shortest distance, they tie.
-- A black square is still waiting for its first visit. If it stays black at the end, nobody can get there.
+<div align="center">
+  <img src="./assets/two-seeds.gif" alt="Two Seeds Competing for a Square" width="850">
+</div>
+
+<br>
+
+They both get there in one jump.
+
+That's why the square turns white.
+
+Leaper Lab makes the same comparison for every square on the board.
+
+| Color | Meaning |
+|------|---------|
+| Seed color | One seed reaches the square in fewer jumps than every other seed. |
+| White | Two or more seeds share the shortest distance. |
+| Black | No seed has reached the square yet. |
+
+If a square remains black after the simulation finishes, it is unreachable from every seed.
+
+### The Mathematics
+
+Suppose we have $k$ seeds.
+
+Each seed is described by four numbers.
+
+$$
+S_i=(x_i,y_i,a_i,b_i)
+$$
+
+Here, $(x_i,y_i)$ is its starting position and $(a_i,b_i)$ is its movement rule.
+
+For any square $P$, let $d_i(P)$ be the minimum number of jumps required for seed $i$ to reach it.
+
+The shortest distance to that square is
+
+$$
+D(P)=\min_{1\leq i\leq k}d_i(P)
+$$
+
+If exactly one seed achieves this finite minimum, the square belongs to that seed.
+
+If several seeds achieve it, the square is a tie.
+
+If every distance is infinite, the square is unreachable.
+
+---
 
 ## Gallery
 
+Sometimes I start a simulation with a particular question in mind.
+
+Other times, I just change a few numbers to see what happens.
+
+These are some of the patterns I wanted to keep.
+
 ### 01 · The Butterfly Effect
+
+What happens if we move just one seed by a single square?
+
+Both seeds are (1, 4)-leapers on a 61 × 61 board.
+
+Seed A stays at (28, 30).
+
+Seed B moves from (32, 30) to (33, 30).
 
 Keep an eye on the corners.
 
-I moved B one square to the right, from (32, 30) to (33, 30). Both pieces still jump (1, 4).
+<div align="center">
+  <img src="./assets/butterfly.gif" alt="The Butterfly Effect" width="650">
+</div>
 
-![The Butterfly Effect](assets/butterfly.gif)
+<br>
 
-How much of the board would you guess changed?
+The last frame highlights every square that changed color.
 
-The last frame marks every change in gold, including squares that gained or lost a tie.
+**2,211 out of 3,721 squares changed.**
 
-That’s **2,211 out of 3,721 squares**.
+That's about 59.4% of the entire board.
 
-[Before](examples/butterfly-before.json) · [After](examples/butterfly-after.json)
+All because one seed moved one square.
+
+[Before](./examples/butterfly-before.json) · [After](./examples/butterfly-after.json)
+
+---
 
 ### 02 · A World of Symmetry
 
-Eight identical (3, 4)-leapers start in a ring.
+Eight seeds.
 
-Watch the little patch of empty space in the middle as the colors close in.
+Eight identical movement rules.
 
-![A World of Symmetry](assets/symmetry.gif)
+A 101 × 101 chessboard.
 
-[Eight seeds on a ring](examples/symmetry.json)
+<div align="center">
+  <img src="./assets/symmetry.gif" alt="A World of Symmetry" width="650">
+</div>
+
+<br>
+
+All eight seeds are (3, 4)-leapers arranged around the center of the board.
+
+Watch the empty space in the middle as the colors gradually close in.
+
+[Download configuration](./examples/symmetry.json)
+
+---
 
 ### 03 · Different Rules, Same Board
 
-I left the four seeds exactly where they were and changed the jump for all four at once.
+This time, I kept the board and all four starting positions exactly the same.
 
-The straight edges in the first map don’t last long.
+The only thing I changed was how the pieces moved.
 
-![Different Rules, Same Board](assets/rules.gif)
+<div align="center">
+  <img src="./assets/rules.gif" alt="Different Rules Same Board" width="650">
+</div>
 
-When you get to (1, 8), pick a square near a corner and see if you can guess who owns the square beside it.
+<br>
 
-[(1, 2)](examples/rules-1-2.json) · [(2, 3)](examples/rules-2-3.json) · [(3, 4)](examples/rules-3-4.json) · [(1, 4)](examples/rules-1-4.json) · [(1, 6)](examples/rules-1-6.json) · [(1, 8)](examples/rules-1-8.json)
+The first few patterns look fairly familiar.
+
+Then the boundaries start getting a little strange.
+
+By the time you reach the (1, 8)-leaper, try guessing the color of a square just by looking at its neighbors.
+
+| Movement Rule | Configuration |
+|:-------------:|:-------------:|
+| (1, 2) | [Download](./examples/rules-1-2.json) |
+| (2, 3) | [Download](./examples/rules-2-3.json) |
+| (3, 4) | [Download](./examples/rules-3-4.json) |
+| (1, 4) | [Download](./examples/rules-1-4.json) |
+| (1, 6) | [Download](./examples/rules-1-6.json) |
+| (1, 8) | [Download](./examples/rules-1-8.json) |
+
+---
 
 ### 04 · A Mathematical Kaleidoscope
 
-This time the jump stays at (1, 4).
+For this one, I arranged eight seeds around the center of a 101 × 101 board.
 
-The eight seeds move out from the center and back again, each landing on the nearest square to its spot on the ring.
+Every seed follows the same (1, 4) movement rule.
 
-Every frame is a finished map.
+Then I gradually moved them farther away from the center and brought them back again.
 
-![A Mathematical Kaleidoscope](assets/kaleidoscope.gif)
+<div align="center">
+  <img src="./assets/kaleidoscope.gif" alt="A Mathematical Kaleidoscope" width="650">
+</div>
 
-[Small ring](examples/kaleidoscope-12.json) · [Middle ring](examples/kaleidoscope-28.json) · [Large ring](examples/kaleidoscope-44.json)
+<br>
+
+Every frame is a newly calculated Voronoi diagram.
+
+The movement rules never change.
+
+Only the starting positions do.
+
+[Small Ring](./examples/kaleidoscope-12.json) · [Medium Ring](./examples/kaleidoscope-28.json) · [Large Ring](./examples/kaleidoscope-44.json)
+
+---
 
 ## Features
 
-### Open a board from this README
+### Board Customization
 
-Choose a setup link, click **Download raw file** on GitHub, then use **Open JSON** in [Leaper Lab](https://celinayu2027.github.io/Leaper_Lab/).
+- Choose the number of rows and columns.
+- Place multiple seeds anywhere on the board.
+- Give each seed its own movement rule.
+- Drag seeds to new positions.
+- Edit or remove individual seeds.
+- Generate random configurations.
 
-This replaces the current board, so save it first if you want to keep it. Each file stores one setup. **Replay** shows how the colors spread from those starting positions.
+### Simulation Controls
 
-Here are four more setups from above.
+| Control | Function |
+|---------|----------|
+| Play | Start or resume the animation. |
+| Pause | Pause the simulation. |
+| Step | Advance by one step. |
+| Replay | Return to the beginning. |
+| Speed | Adjust the animation speed. |
+| Hide Ties | Hide the white tie squares. |
+| Show Ties | Restore the tie squares. |
 
-- [The 17-jump board](examples/seventeen.json)
-- [Four separate groups](examples/four-groups.json)
-- [The isolated center](examples/forbidden.json)
-- [The one-jump tie](examples/two-seeds.json)
+### Live Statistics
 
-### Controls
+- View the number of squares owned by each seed.
+- Compare territory percentages.
+- Inspect the shortest distance from each seed.
+- Identify tied and unreachable squares.
 
-| What you want to do | How to do it |
-| --- | --- |
-| Start fresh | Set **Rows** and **Columns**, then click **Apply**. Enter `a` and `b` and click an empty square to add a seed. |
-| Change one thing | Drag a seed’s ring, or select it in **Live statistics**, edit its jump and click **Update**. |
-| Surprise yourself | Set **Count** and click **Add random**. Leave both jump fields empty to randomize the rules too. |
-| Slow it down | Click **Replay**, then use **Play**, **Pause**, **Step** or the slider. |
-| Check a square | Hover over it to compare distances. An ∞ means that seed can’t reach it. |
-| Hide the white squares | **Hide ties** shows the color of the lowest-numbered tied seed. The statistics still count ties separately. |
-| Keep a result | **Save JSON** saves the setup. **PNG** saves the current colors without markers. **CSV** gives the final distances, with −1 for unreachable squares. |
+Hover over any square to see how far it is from each seed.
+
+### Save and Export
+
+| Format | Description |
+|--------|-------------|
+| PNG | Save the current board as an image. |
+| JSON | Save or reload a configuration. |
+| CSV | Export the final simulation data for further analysis. |
+
+### Example Configurations
+
+You can recreate the examples in this README using the simulator's **Open JSON** feature.
+
+1. Choose a configuration below.
+2. Click **Download raw file** on GitHub.
+3. Open Leaper Lab.
+4. Click **Open JSON** and select the downloaded file.
+5. Click **Replay** to watch the simulation.
+
+| Example | Configuration |
+|---------|---------------|
+| Simulation Preview | [Download](./examples/preview.json) |
+| Seventeen Moves | [Download](./examples/seventeen.json) |
+| Four Connected Components | [Download](./examples/four-groups.json) |
+| The Forbidden Square | [Download](./examples/forbidden.json) |
+| Two Competing Seeds | [Download](./examples/two-seeds.json) |
+| Knight Distance Map | [Download](./examples/knight-layers.json) |
+
+---
 
 ## Behind the Simulation
 
-Back to the ordinary knight.
+Let's go back to an ordinary chess knight.
 
-From the bottom-left corner, how many jumps does it take to get one square to the right?
+Starting from the bottom-left corner of an 8 × 8 board, how many moves would it take to reach every other square?
 
-![Breadth-First Search](assets/bfs-layers.gif)
+<div align="center">
+  <img src="./assets/bfs-layers.gif" alt="Breadth First Search Animation" width="850">
+</div>
 
-Look for the **3** next to the **0**.
+<br>
 
-One way there is
+Look at the square immediately to the right of the starting position.
 
-(0, 0) → (1, 2) → (3, 1) → (1, 0).
+It takes three moves to get there.
 
-[Open the knight setup](examples/knight-layers.json)
+One possible route is
 
-The numbers come from **breadth-first search (BFS)**.
+$$
+(0,0)\rightarrow(1,2)\rightarrow(3,1)\rightarrow(1,0)
+$$
 
-Think of each square as a vertex and each legal jump as an edge. Start by labeling the seed 0. Label its neighbors 1, then their unmarked neighbors 2, and keep going until there’s nowhere new to jump.
+### Breadth-First Search
 
-One detail matters when the pieces jump differently.
+Leaper Lab uses **Breadth-First Search (BFS)** to calculate the shortest distances.
 
-A square can belong to A and still be a useful stop on B’s shortest route somewhere else. Colors don’t block movement.
+We can think of the chessboard as a graph.
 
-Leaper Lab runs a separate search for each seed and compares the distances afterward.
+- Each square is a vertex.
+- Each legal jump is an edge.
+- Every edge has a weight of one.
 
-With $k$ seeds on an $m \times n$ board, each search checks at most eight jumps per square.
+Starting from a seed, BFS explores all squares that can be reached in one jump, then two jumps, then three, and so on.
 
-- Time complexity — $O(kmn)$
-- Space complexity — $O(kmn)$
+The first time a square is visited, we know its shortest distance from that seed.
 
-Keeping those distance maps is what lets you inspect every seed’s distance with a hover.
+### Why Run BFS Separately?
+
+Different seeds can have different movement rules.
+
+A square that belongs to Seed A might still be an important part of Seed B's shortest route to another square.
+
+Owning a square doesn't prevent another piece from passing through it.
+
+For this reason, Leaper Lab calculates the distance map of each seed independently before comparing the results.
+
+### Complexity
+
+For a board with $m$ rows, $n$ columns and $k$ seeds, each square has at most eight possible neighbors.
+
+| Operation | Complexity |
+|-----------|------------|
+| BFS for one seed | $O(mn)$ |
+| BFS for all seeds | $O(kmn)$ |
+| Comparing distances | $O(kmn)$ |
+| Storing distance maps | $O(kmn)$ |
+
+---
 
 ## Running Locally
 
-You’ll need Python 3 and a browser. The three Python files use only the standard library.
+Leaper Lab can also be run locally using Python 3 and a web browser.
 
-```sh
+No additional Python packages are required.
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/celinayu2027/Leaper_Lab.git
+```
+
+### 2. Enter the project directory
+
+```bash
 cd Leaper_Lab
+```
+
+### 3. Run the main program
+
+```bash
 python Leaper_Web_Main.py
 ```
 
-If your system uses `python3` or `py`, use that command in the last line.
+Depending on your system, you may need to use `python3` or `py` instead.
 
-You can also download the repository ZIP from **Code → Download ZIP**, extract it and run the last command in that folder.
+The program generates an `index.html` file and opens it in your default browser.
 
-The script writes `index.html` and opens it in your browser. Run it again after editing the Python files.
+You can also download the repository directly from GitHub using **Code → Download ZIP**.
 
 ### Project Structure
 
-| File | What’s inside |
-| --- | --- |
-| [Leaper_Web_Main.py](Leaper_Web_Main.py) | Assembles the page and opens it locally. |
-| [Leaper_Web_Content.py](Leaper_Web_Content.py) | The text, explanations and instructions you see on the page. |
-| [Leaper_Web_Simulation.py](Leaper_Web_Simulation.py) | The interface and the JavaScript that calculates distances, draws the board and handles the controls. |
-| [assets](assets/) | Animations used in this README. |
-| [examples](examples/) | Downloadable simulation configurations. |
+| File | Description |
+|------|-------------|
+| [Leaper_Web_Main.py](./Leaper_Web_Main.py) | Generates and opens the webpage. |
+| [Leaper_Web_Content.py](./Leaper_Web_Content.py) | Contains the written explanations and instructions. |
+| [Leaper_Web_Simulation.py](./Leaper_Web_Simulation.py) | Contains the simulation logic, interface and animation controls. |
+| [assets](./assets/) | Animated demonstrations and visualizations. |
+| [examples](./examples/) | Saved simulation configurations. |
+
+---
 
 ## About Me & Acknowledgements
 
-I’m Celina. I love chess and graph theory.
+Hi, I'm Celina.
 
-One of my favorite things about this project is how often I end up asking, “Wait, what if I move it just one square?”
+I love chess, mathematics, and especially graph theory.
 
-I worked with AI to build Leaper Lab. I put together the project outline, came up with the mathematical ideas I wanted to explore and chose what to test. AI helped me write the code and turn the experiments into animations. I reviewed its work and asked for changes when something didn’t look right.
+One of my favorite things about working on Leaper Lab is how often I find myself asking, “Wait, what if I just change this one number?”
 
-If you find a board that does something strange, I’d love to see it.
+Sometimes nothing particularly interesting happens.
 
-[Open an issue](https://github.com/celinayu2027/Leaper_Lab/issues) with a screenshot and the seed positions and jumps so I can recreate it.
+Sometimes I end up spending much longer than I intended looking at a chessboard.
+
+I developed Leaper Lab in collaboration with AI. I provided the project outline, the mathematical ideas, and the direction of the experiments. AI helped me with programming, implementation, and visualization.
+
+Throughout the project, I reviewed the generated work, checked the results, and made suggestions and corrections along the way.
+
+I still have plenty of configurations left to explore.
+
+If you happen to find a particularly interesting pattern, I'd love to see it.
+
+Feel free to [open an issue](https://github.com/celinayu2027/Leaper_Lab/issues) and share your board configuration.
+
+---
 
 ## Further Reading
 
-- [Voronoi Diagrams in the Knight Metric](https://beanway.me/posts/knights/voronoi) explores what happens when all the pieces share a jump rule. A good companion to the third gallery animation.
+For anyone interested in exploring the mathematics behind generalized knights and Voronoi diagrams, here are a few interesting places to start.
 
-- Donald Knuth’s [Leaper Graphs](https://arxiv.org/abs/math/9411240) looks at which boards a leaper can get around.
+- Donald E. Knuth (1994). [Leaper Graphs](https://arxiv.org/abs/math/9411240).
 
-- Nikolai Beluhov’s [The Second Leaper Theorem](https://arxiv.org/abs/1706.08845) is worth a look if the isolated center caught your eye.
+- Nikolai Beluhov. [The Second Leaper Theorem](https://arxiv.org/abs/1706.08845).
+
+- [Voronoi Diagrams in the Knight Metric](https://beanway.me/posts/knights/voronoi).
+
+---
+
+<div align="center">
+
+**Leaper Lab**
+
+[Explore the Simulator](https://celinayu2027.github.io/Leaper_Lab/) · [Report an Issue](https://github.com/celinayu2027/Leaper_Lab/issues)
+
+Created by Celina Yu
+
+</div>
