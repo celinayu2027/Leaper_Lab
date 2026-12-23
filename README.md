@@ -524,9 +524,19 @@ For anyone interested in exploring the mathematics behind generalized knights an
 
 ---
   
-## Copyright
+---
+
+## Copyright & Usage
 
 Copyright © 2026 Celina Yu. All rights reserved.
+
+Leaper Lab is freely available for everyone to explore and use through its website.
+
+You are welcome to view the source code and share links to this project.
+
+Except as permitted by applicable law or GitHub's Terms of Service, copying, modifying, redistributing, or commercially using the source code, original visualizations, or documentation requires prior written permission from the copyright holder.
+
+For permission requests, please open a GitHub issue.
 ---
 <div align="center">
 
