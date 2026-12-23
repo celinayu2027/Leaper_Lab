@@ -3,7 +3,9 @@
 An interactive mathematical simulator for exploring generalized
 Voronoi diagrams on a chessboard, where each seed can follow
 its own movement rules.
+
 https://celinayu2027.github.io/Leaper_Lab/
+
 [**Try Leaper Lab →**](https://celinayu2027.github.io/Leaper_Lab/)
 
 ## Simulation Preview
