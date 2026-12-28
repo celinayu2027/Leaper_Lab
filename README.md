@@ -701,6 +701,7 @@ For permission requests, please open a GitHub issue.
 
 <div align="center">
 
+
 ## Enjoy Leaper Lab?
 
 If you enjoy exploring Leaper Lab, consider giving this repository a ⭐.
