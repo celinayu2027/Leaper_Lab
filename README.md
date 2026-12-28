@@ -2,15 +2,120 @@
 
 # Leaper Lab
 
-An interactive mathematical simulator for exploring generalized Voronoi diagrams on a chessboard.
+### Where Chess Meets Mathematics and Art
 
 **What does distance look like to a knight?**
 
-https://celinayu2027.github.io/Leaper_Lab/
+**Can a chess knight paint a landscape?**
 
-[**Launch Leaper Lab →**](https://celinayu2027.github.io/Leaper_Lab/)
+[![Simulator](https://img.shields.io/badge/▶_Open_Simulator-00A896?style=for-the-badge)](https://celinayu2027.github.io/Leaper_Lab/#simulator)
+[![Image Studio](https://img.shields.io/badge/🎨_Image_Studio-8957E5?style=for-the-badge)](https://celinayu2027.github.io/Leaper_Lab/#image-studio)
+
+An interactive playground for exploring generalized Voronoi diagrams, graph theory, and mathematical art through chess-inspired movement rules.
 
 </div>
+
+---
+
+## What's New — Image Studio
+
+I originally built Leaper Lab to explore the patterns created by different chess pieces.
+
+Then I started wondering if I could work backwards.
+
+Instead of choosing the pieces and discovering what image they create, what if I started with an image and tried to find the pieces that could recreate it?
+
+And that's how Image Studio began.
+
+[**🎨 Try Image Studio →**](https://celinayu2027.github.io/Leaper_Lab/#image-studio)
+
+### Turn Your Pictures into Mathematical Art
+
+Upload a picture and watch thousands of chess knights gradually reconstruct it using their movement rules.
+
+You can experiment with different numbers of seeds and see how the image changes.
+
+| Number of Seeds | What You Might See |
+|:---------------:|-------------------|
+| 100 | Abstract shapes and large regions of color |
+| 500 | Recognizable outlines |
+| 2,000 | Emerging structures and details |
+| 6,000 | More detailed mathematical artwork |
+| 16,000 | A closer approximation of the original image |
+
+How many knights does it take to paint a landscape?
+
+The answer depends on the picture.
+
+### How to Use Image Studio
+
+1. Open **Image Studio**.
+2. Choose one of the six built-in examples or upload your own picture.
+3. Select a seed count.
+4. Click **Seeds only** to reveal the starting positions.
+5. Click **Show jumps** to watch the colors spread.
+6. Click **Demo** to explore different levels of reconstruction.
+7. Save your artwork as a PNG or export its configuration as JSON.
+
+### Built-in Examples
+
+- Aurora Ridge
+- Amber Dunes
+- Jade River
+- Moon Bay
+- Blue Agate
+- Solar Current
+
+### Keyboard Shortcuts
+
+| Key | Function |
+|:---:|----------|
+| Space | Play or pause the demonstration |
+| ← / → | Change the seed count |
+| F | Enter or exit fullscreen |
+| H | Show or hide the seed counter |
+| Esc | Exit fullscreen |
+
+### How Does It Work?
+
+Image Studio uses the same mathematical idea behind Leaper Lab, but approaches it from a different direction.
+
+- The original image is sampled onto a rectangular grid.
+- An algorithm selects starting positions for the seeds.
+- Additional seeds are introduced to reduce color reconstruction error and improve spatial coverage.
+- Each seed follows the standard (1, 2) knight movement rule.
+- A multi-source Breadth-First Search determines which seed reaches each square first.
+- Each resulting region receives the average color of its corresponding pixels in the sampled image.
+
+When multiple seeds reach a square in the same number of jumps, priority is given to the earlier seed.
+
+The result is an approximation of the original image constructed through knight-move Voronoi regions.
+
+**All image processing happens locally in your browser. Your pictures are not uploaded to a server.**
+
+---
+
+## Two Modes, One Mathematical Idea
+
+| Feature | Simulator | Image Studio |
+|---------|:---------:|:------------:|
+| Custom board dimensions | ✓ | Automatic |
+| Multiple seeds | ✓ | ✓ |
+| Different movement rules for each seed | ✓ | |
+| Automatic image reconstruction | | ✓ |
+| Upload your own pictures | | ✓ |
+| Animated expansion | ✓ | ✓ |
+| PNG export | ✓ | ✓ |
+| JSON import and export | ✓ | ✓ |
+| CSV export | ✓ | |
+| Individual seed inspection | ✓ | ✓ |
+| Built-in landscape examples | | ✓ |
+
+You can switch between the two modes using the buttons at the top of the website.
+
+Both modes preserve their current state while the page remains open.
+
+Save your work before refreshing or closing the page.
 
 ---
 
@@ -18,7 +123,9 @@ https://celinayu2027.github.io/Leaper_Lab/
 
 Let's start with two pieces on an 8 × 8 chessboard.
 
-Each piece has a starting position, called a seed, and its own movement rule. Coordinates begin at (0, 0) in the bottom-left corner.
+Each piece has a starting position, called a seed, and its own movement rule.
+
+Coordinates begin at (0, 0) in the bottom-left corner.
 
 | Seed | Starting Position | Movement Rule |
 |:----:|:-----------------:|:-------------:|
@@ -57,11 +164,15 @@ Even the square right next to it can be surprisingly difficult to reach.
 
 When I first came across Voronoi diagrams, I started wondering what they would look like on a chessboard.
 
-In an ordinary Voronoi diagram, each region belongs to the closest seed. But what if we measured distance by the minimum number of knight moves instead?
+In an ordinary Voronoi diagram, each region belongs to the closest seed.
+
+But what if we measured distance by the minimum number of knight moves instead?
 
 And what if each piece had its own way of moving?
 
 I wanted to see what would happen, so I built Leaper Lab.
+
+What I didn't expect was how beautiful some of the resulting patterns would be.
 
 ---
 
@@ -197,6 +308,8 @@ $$
 
 Here, $(x_i,y_i)$ is its starting position and $(a_i,b_i)$ is its movement rule.
 
+Each seed can have its own values of $a_i$ and $b_i$.
+
 For any square $P$, let $d_i(P)$ be the minimum number of jumps required for seed $i$ to reach it.
 
 The shortest distance to that square is
@@ -326,7 +439,7 @@ Only the starting positions do.
 
 ---
 
-## Features
+## Simulator Features
 
 ### Board Customization
 
@@ -387,7 +500,7 @@ You can recreate the examples in this README using the simulator's **Open JSON**
 
 ---
 
-## Behind the Simulation
+## Behind the Simulator
 
 Let's go back to an ordinary chess knight.
 
@@ -431,9 +544,9 @@ A square that belongs to Seed A might still be an important part of Seed B's sho
 
 Owning a square doesn't prevent another piece from passing through it.
 
-For this reason, Leaper Lab calculates the distance map of each seed independently before comparing the results.
+For this reason, the Simulator calculates the distance map of each seed independently before comparing the results.
 
-### Complexity
+### Simulator Complexity
 
 For a board with $m$ rows, $n$ columns and $k$ seeds, each square has at most eight possible neighbors.
 
@@ -444,11 +557,25 @@ For a board with $m$ rows, $n$ columns and $k$ seeds, each square has at most ei
 | Comparing distances | $O(kmn)$ |
 | Storing distance maps | $O(kmn)$ |
 
+### Why Image Studio Uses a Different Algorithm
+
+Image Studio can work with thousands of seeds.
+
+Since all seeds share the same knight movement rule, they can be placed into a single BFS queue at the beginning.
+
+This is called **Multi-Source Breadth-First Search**.
+
+Once the seed positions have been determined, the final territory assignment takes $O(mn)$ time on a connected board.
+
+The seed selection and color optimization process requires additional computation.
+
 ---
 
 ## Running Locally
 
 Leaper Lab can also be run locally using Python 3 and a web browser.
+
+Python builds the webpage, while JavaScript runs the interactive simulations in your browser.
 
 No additional Python packages are required.
 
@@ -480,17 +607,37 @@ You can also download the repository directly from GitHub using **Code → Downl
 
 | File | Description |
 |------|-------------|
-| [Leaper_Web_Main.py](./Leaper_Web_Main.py) | Generates and opens the webpage. |
+| [Leaper_Web_Main.py](./Leaper_Web_Main.py) | Builds the webpage and switches between modes. |
+| [Leaper_Web_ImageStudio.py](./Leaper_Web_ImageStudio.py) | Handles image reconstruction, automatic seed placement, animations and built-in examples. |
 | [Leaper_Web_Content.py](./Leaper_Web_Content.py) | Contains the written explanations and instructions. |
-| [Leaper_Web_Simulation.py](./Leaper_Web_Simulation.py) | Contains the simulation logic, interface and animation controls. |
+| [Leaper_Web_Simulation.py](./Leaper_Web_Simulation.py) | Contains the original simulation logic, interface and animation controls. |
 | [assets](./assets/) | Animated demonstrations and visualizations. |
 | [examples](./examples/) | Saved simulation configurations. |
 
 ---
 
-## About Me & Acknowledgements
+## What's Next?
 
-Hi, I'm Celina.
+There are still many questions I would like to explore.
+
+- What is the smallest number of seeds needed to reconstruct a recognizable image?
+- Can different movement rules produce different artistic styles?
+- Can we find better ways to select seed positions?
+- What happens when each seed in Image Studio has its own movement rule?
+- Which mathematical properties determine the symmetry of a pattern?
+- Can we reconstruct moving images using leaper graphs?
+
+I am particularly interested in exploring how much visual information can be represented using a small number of seeds.
+
+There are still patterns I don't fully understand.
+
+And honestly, that's one of my favorite things about this project.
+
+---
+
+## About Me
+
+Hi, I'm Celina!
 
 I love chess, mathematics, and especially graph theory.
 
@@ -500,25 +647,29 @@ Sometimes nothing particularly interesting happens.
 
 Sometimes I end up spending much longer than I intended looking at a chessboard.
 
-I developed Leaper Lab in collaboration with AI. I provided the project outline, the mathematical ideas, and the direction of the experiments. AI helped me with programming, implementation, and visualization.
-
-Throughout the project, I reviewed the generated work, checked the results, and made suggestions and corrections along the way.
+I'm also interested in exploring what people can create with the help of AI, especially when mathematics, technology, and art come together.
 
 I still have plenty of configurations left to explore.
 
-If you happen to find a particularly interesting pattern, I'd love to see it.
+If you happen to discover a particularly interesting pattern, I'd love to see it.
 
-Feel free to [open an issue](https://github.com/celinayu2027/Leaper_Lab/issues) and share your board configuration.
+Feel free to [open an issue](https://github.com/celinayu2027/Leaper_Lab/issues) and share your board configuration or artwork.
 
 ---
 
 ## AI Usage
 
-I collaborated with ChatGPT on this project, including writing and debugging the code.
+Leaper Lab was developed in collaboration with AI.
 
-I provided the overall project outline, developed the mathematical ideas, and decided which features and experiments to include. ChatGPT helped me with implementation, visualization, and documentation.
+I provided the project ideas, mathematical background, experimental direction, and feature requirements.
+
+I used ChatGPT to assist with programming, debugging, algorithm implementation, interface design, visualization, and documentation.
 
 A lot of our collaboration involved going back and forth. I would suggest an idea, try it out, check the results, and make changes whenever something didn't work the way I expected.
+
+The mathematical visualizations are calculated through programmed movement rules, graph algorithms, and color assignments.
+
+Image Studio reconstructs pictures using knight-move distances and Voronoi regions. It does not require a generative AI model to process uploaded images.
 
 ---
 
@@ -533,8 +684,6 @@ For anyone interested in exploring the mathematics behind generalized knights an
 - [Voronoi Diagrams in the Knight Metric](https://beanway.me/posts/knights/voronoi).
 
 ---
-  
-
 
 ## Copyright & Usage
 
@@ -547,14 +696,18 @@ You are welcome to view the source code and share links to this project.
 Except as permitted by applicable law or GitHub's Terms of Service, copying, modifying, redistributing, or commercially using the source code, original visualizations, or documentation requires prior written permission from the copyright holder.
 
 For permission requests, please open a GitHub issue.
+
 ---
+
 <div align="center">
 
+## Enjoy Leaper Lab?
 
+If you enjoy exploring Leaper Lab, consider giving this repository a ⭐.
 
-**Leaper Lab**
+I'd love to see what you create!
 
-[Explore the Simulator](https://celinayu2027.github.io/Leaper_Lab/) · [Report an Issue](https://github.com/celinayu2027/Leaper_Lab/issues)
+[**Open Simulator**](https://celinayu2027.github.io/Leaper_Lab/#simulator) · [**Open Image Studio**](https://celinayu2027.github.io/Leaper_Lab/#image-studio) · [**Report an Issue**](https://github.com/celinayu2027/Leaper_Lab/issues)
 
 Created by Celina Yu
 
